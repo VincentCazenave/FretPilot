@@ -1,0 +1,69 @@
+<header class="head">
+  <div class="avatar">✦</div>
+  <div>
+    <h2>Assistant FretPilot</h2>
+    <p>Claude · outils métier en lecture seule · validation humaine</p>
+  </div>
+</header>
+
+<div class="scroller" #scroller>
+  @if (!messages().length) {
+    <div class="empty">
+      <p class="hint">Pose une question sur tes expéditions. L'assistant interroge les données de l'application avant de répondre.</p>
+      @for (s of suggestions; track s) {
+        <button class="suggestion" (click)="send(s)">{{ s }}</button>
+      }
+    </div>
+  }
+
+  @for (m of messages(); track $index) {
+    @if (m.role === 'user') {
+      <div class="bubble user">{{ m.content }}</div>
+    } @else {
+      <div class="assistant">
+        @if (m.steps.length) {
+          <ol class="steps">
+            @for (s of m.steps; track s.id) {
+              <li [class.done]="s.done" [class.err]="s.ok === false">
+                <span class="dot"></span>
+                <span class="tool">{{ label(s.name) }}</span>
+                <code>{{ s.name }}({{ argSummary(s.input) }})</code>
+              </li>
+            }
+          </ol>
+        }
+        @if (m.content) {
+          <div class="md" [innerHTML]="m.content | md"></div>
+        } @else if (m.streaming) {
+          <div class="typing"><span></span><span></span><span></span></div>
+        }
+        @for (d of m.drafts; track d.id) {
+          <div class="draft" [class]="'draft ' + d.status">
+            <div class="draft-head">
+              <span class="badge">Brouillon {{ d.id }}</span>
+              <span class="to">À : {{ d.to }}</span>
+            </div>
+            <div class="subject">{{ d.subject }}</div>
+            <pre>{{ d.body }}</pre>
+            @if (d.status === 'pending_approval') {
+              <div class="actions">
+                <button class="primary" (click)="decide(d, 'approve')">Valider l'envoi</button>
+                <button (click)="decide(d, 'reject')">Rejeter</button>
+              </div>
+            } @else {
+              <div class="decided">{{ d.status === 'approved' ? 'Validé par l\'opérateur' : 'Rejeté' }}</div>
+            }
+          </div>
+        }
+        @if (m.error) {
+          <div class="error">{{ m.error }}</div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<form class="composer" (ngSubmit)="send()">
+  <input name="q" [(ngModel)]="draft" placeholder="Ex. : quelles expéditions sont bloquées en douane ?" [disabled]="busy()" autocomplete="off" />
+  <button type="submit" [disabled]="busy() || !draft.trim()">Envoyer</button>
+</form>

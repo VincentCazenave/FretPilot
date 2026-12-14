@@ -1,0 +1,12 @@
+<header class="topbar">
+  <div class="brand"><span class="logo">FP</span> FretPilot <span class="sub">Back-office opérations</span></div>
+  <div class="right">
+    @if (mode() === 'demo') { <span class="mode demo">Mode démo hors ligne</span> }
+    @if (mode() === 'live') { <span class="mode live">Claude connecté</span> }
+    <span class="user">Opératrice · Léa M.</span>
+  </div>
+</header>
+<main class="layout">
+  <fp-shipments-panel [shipments]="shipments()" [highlighted]="highlighted()" />
+  <fp-chat-panel (touched)="onTouched($event)" />
+</main>

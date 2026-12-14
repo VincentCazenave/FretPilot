@@ -1,0 +1,39 @@
+<section class="kpis">
+  @for (k of kpis(); track k.key) {
+    <button class="kpi" [class]="'kpi ' + k.tone" [class.active]="filter() === k.key" (click)="toggle(k.key)">
+      <span class="kpi-value">{{ k.value }}</span>
+      <span class="kpi-label">{{ k.label }}</span>
+    </button>
+  }
+</section>
+
+<section class="card">
+  <header class="card-head">
+    <div>
+      <h2>Expéditions</h2>
+      <p>{{ rows().length }} sur {{ shipments().length }} · données de démonstration</p>
+    </div>
+    <div class="tabs">
+      <button [class.on]="filter() === 'all'" (click)="filter.set('all')">Toutes</button>
+      <button [class.on]="filter() === 'issues'" (click)="filter.set('issues')">À traiter</button>
+    </div>
+  </header>
+  <table>
+    <thead>
+      <tr><th>N°</th><th>Client</th><th>Trajet</th><th>Transporteur</th><th>Livraison prévue</th><th>Statut</th><th class="num">Retard</th></tr>
+    </thead>
+    <tbody>
+      @for (s of rows(); track s.id) {
+        <tr [class.hl]="highlighted().has(s.id)">
+          <td class="mono">{{ s.id }}</td>
+          <td>{{ s.client }}</td>
+          <td>{{ s.origin }} → {{ s.destination }} <span class="mode">{{ s.mode === 'road' ? 'Route' : s.mode === 'sea' ? 'Mer' : 'Air' }}</span></td>
+          <td>{{ s.carrier }}</td>
+          <td>{{ s.plannedDeliveryAt | date: 'd MMM, HH:mm' : 'Europe/Paris' : 'fr' }}</td>
+          <td><span class="chip" [class]="'chip ' + s.status">{{ labels[s.status] }}</span></td>
+          <td class="num" [class.late]="s.delayHours > 24">{{ s.delayHours ? '+' + (s.delayHours | number) + ' h' : '–' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,10 @@
+:host { display: flex; flex-direction: column; height: 100vh; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #0f172a; color: #fff; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; }
+.logo { background: #d97757; border-radius: 8px; padding: 4px 7px; font-size: 12px; letter-spacing: .04em; }
+.sub { color: #94a3b8; font-weight: 400; font-size: 13px; margin-left: 4px; }
+.right { display: flex; align-items: center; gap: 14px; font-size: 13px; color: #cbd5e1; }
+.mode { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+.mode.demo { background: #422006; color: #fcd34d; } .mode.live { background: #052e16; color: #86efac; }
+.layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 18px; padding: 20px 24px; overflow: hidden; }
+fp-shipments-panel { overflow-y: auto; }
