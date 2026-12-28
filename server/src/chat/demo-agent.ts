@@ -35,13 +35,28 @@ export async function* runDemoAgent(history: ChatTurn[]): AsyncGenerator<ChatEve
     const s = yield* call("get_shipment", { shipment_id: id });
     if (s.error) { yield* say(s.error); return; }
     const p = yield* call("compute_delay_penalty", { shipment_id: id });
-    const body = `Bonjour,\n\nVotre expédition ${s.id} (${s.route}) a été livrée le ${fmt(s.deliveredAt ?? s.eta)}, soit ${s.delayHours} h après la date prévue. Nous vous présentons nos excuses.\n\nNous avons ouvert une réclamation auprès du transporteur ${s.carrier}. Nous revenons vers vous sous 5 jours ouvrés avec la compensation applicable.\n\nCordialement,\nService client FretPilot`;
+    const delivered = s.status === "delivered";
+    if (!s.late) {
+      const state = delivered ? `a été livrée le ${fmt(s.deliveredAt)}` : `est en cours, livraison prévue le ${fmt(s.plannedDeliveryAt)}`;
+      yield* say(`**${s.id}** (${s.client}, ${s.route}) ${state}. Elle n'est pas en retard au sens du contrat (tolérance de ${p.toleranceHours} h) : pas de pénalité, et je n'ai pas préparé de mail.`);
+      return;
+    }
+    const facts = delivered
+      ? `a été livrée le ${fmt(s.deliveredAt)}, soit ${s.delayHours} h après la date prévue`
+      : `n'est pas encore livrée. Elle était prévue le ${fmt(s.plannedDeliveryAt)} et son retard est estimé à ${s.delayHours} h`;
+    const next = delivered
+      ? `Nous avons ouvert une réclamation auprès du transporteur ${s.carrier}. Nous revenons vers vous sous 5 jours ouvrés avec la compensation applicable.`
+      : `Nous suivons votre expédition avec le transporteur ${s.carrier} et nous vous confirmerons la date de livraison dès que possible.`;
+    const body = `Bonjour,\n\nVotre expédition ${s.id} (${s.route}) ${facts}. Nous vous présentons nos excuses.\n\n${next}\n\nCordialement,\nService client FretPilot`;
     const d = yield* call("prepare_email_draft", { shipment_id: id, subject: `Retard de livraison – expédition ${s.id}`, body });
+    const issue = s.events.find((e: any) => e.note);
+    const hubOut = s.events.find((e: any) => e.code === "HUB_OUT");
+    const cause = issue ? issue.note : hubOut ? `sortie du hub retardée au ${fmt(hubOut.at)}` : "non renseignée";
     yield* say(
-      `**${s.id}** (${s.client}, ${s.route}) a été livrée avec **${s.delayHours} h de retard**.\n\n` +
-      `- Cause visible dans le suivi : sortie du hub ${s.events.find((e: any) => e.code === "HUB_OUT") ? "retardée à " + fmt(s.events.find((e: any) => e.code === "HUB_OUT").at) : "non renseignée"}.\n` +
+      `**${s.id}** (${s.client}, ${s.route}) ${delivered ? "a été livrée avec" : "n'est pas encore livrée et a"} **${s.delayHours} h de retard**${delivered ? "" : " estimé"}.\n\n` +
+      `- Cause visible dans le suivi : ${cause}.\n` +
       `- ${p.clause}\n` +
-      `- Pénalité due par ${p.carrier} : **${eur(p.penaltyAmountEur)}** (${p.penaltyPct} % de ${eur(p.freightCost)}), réclamation à faire sous ${p.claimDeadlineDays} jours.\n\n` +
+      `- Pénalité ${delivered ? "due" : "estimée à ce stade, due"} par ${p.carrier} : **${eur(p.penaltyAmountEur)}** (${p.penaltyPct} % de ${eur(p.freightCost)}), réclamation à faire sous ${p.claimDeadlineDays} jours.\n\n` +
       `J'ai préparé le mail au client (brouillon **${d.draft_id}**, à ${d.to}). Il n'est pas envoyé : vérifie-le et valide-le ci-dessous.`
     );
     return;
