@@ -5,7 +5,7 @@ import { runDemoAgent } from "./demo-agent.js";
 import type { ChatTurn } from "./events.js";
 import { DRAFTS } from "../tools/logistics-tools.js";
 import { SHIPMENTS } from "../data/shipments.js";
-import { delayHours } from "../tools/logistics-tools.js";
+import { delayHours, isLate } from "../tools/logistics-tools.js";
 
 const MODE: "live" | "demo" = process.env.FRETPILOT_MODE === "demo" ? "demo" : "live";
 
@@ -18,7 +18,7 @@ export class ChatController {
 
   @Get("shipments")
   shipments() {
-    return SHIPMENTS.map((s) => ({ ...s, delayHours: delayHours(s) }));
+    return SHIPMENTS.map((s) => ({ ...s, delayHours: delayHours(s), late: isLate(s) }));
   }
 
   @Get("drafts")

@@ -31,7 +31,7 @@
           <td>{{ s.carrier }}</td>
           <td>{{ s.plannedDeliveryAt | date: 'd MMM, HH:mm' : 'Europe/Paris' : 'fr' }}</td>
           <td><span class="chip" [class]="'chip ' + s.status">{{ labels[s.status] }}</span></td>
-          <td class="num" [class.late]="s.delayHours > 24">{{ s.delayHours ? '+' + (s.delayHours | number) + ' h' : '–' }}</td>
+          <td class="num" [class.late]="s.late">{{ s.delayHours ? '+' + (s.delayHours | number) + ' h' : '–' }}</td>
         </tr>
       }
     </tbody>

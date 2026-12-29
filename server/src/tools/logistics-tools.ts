@@ -20,7 +20,7 @@ function summary(s: Shipment) {
   return {
     id: s.id, client: s.client, route: `${s.origin} → ${s.destination}`, carrier: s.carrier, mode: s.mode,
     status: s.status, plannedDeliveryAt: s.plannedDeliveryAt, deliveredAt: s.deliveredAt ?? null, eta: s.eta ?? null,
-    delayHours: delayHours(s)
+    delayHours: delayHours(s), late: isLate(s)
   };
 }
 
@@ -37,7 +37,7 @@ export const DRAFTS: EmailDraft[] = [];
 
 export const searchShipmentsSchema = z.object({
   status: z.enum(["in_transit", "delivered", "delayed", "customs_hold", "exception"]).optional()
-    .describe("Filtre sur le statut"),
+    .describe("Filtre sur le statut de suivi. Pour savoir ce qui est en retard, utiliser late_only : une expédition livrée, en douane ou en incident peut aussi être en retard"),
   destination: z.string().optional().describe("Ville de destination, ex. Milan"),
   carrier: z.string().optional().describe("Nom du transporteur"),
   client: z.string().optional().describe("Nom du client"),
@@ -62,7 +62,8 @@ function contractOf(carrier: string) {
   return CONTRACTS.find((c) => c.carrier.toLowerCase() === carrier.toLowerCase());
 }
 
-function isLate(s: Shipment) {
+/** Seule règle de retard de l'app (écran, assistant, MCP) : au-delà de la tolérance du contrat, livrée ou non. */
+export function isLate(s: Shipment): boolean {
   const c = contractOf(s.carrier);
   return delayHours(s) > (c?.slaToleranceHours ?? 0);
 }

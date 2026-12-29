@@ -14,6 +14,8 @@ export interface Shipment {
   eta?: string;
   status: ShipmentStatus;
   delayHours: number;
+  /** Au-delà de la tolérance du contrat, calculé par l'API. */
+  late: boolean;
 }
 
 export interface EmailDraft {
